@@ -1,6 +1,6 @@
 {
-  "versionCode": 22,
-  "versionName": "0.9.8",
+  "versionCode": 23,
+  "versionName": "0.9.9",
   "apkUrl": "https://github.com/galerodriguez/Antitheft/releases/download/latest/app-debug.apk",
-  "notes": "Se liberan restricciones molestas (anclaje de red/tethering, modo avión, agregar usuarios); se mantiene el blindaje de no-desinstalar y bloqueo de reseteo. Pausar/reanudar reproducción a distancia."
+  "notes": "Libera restricciones molestas (tethering, modo avión, usuarios) manteniendo no-desinstalar y bloqueo de reseteo. Pausar/reanudar reproducción. Menos notificaciones del sistema en cada actualización."
 }

@@ -47,17 +47,24 @@ object DeviceOwnerManager {
                 perms.add(Manifest.permission.POST_NOTIFICATIONS)
             perms.forEach { p ->
                 runCatching {
-                    dpm.setPermissionGrantState(admin, ctx.packageName, p,
-                        DevicePolicyManager.PERMISSION_GRANT_STATE_GRANTED)
+                    // Solo lo concedemos si NO está ya concedido: así no re-dispara la notificación
+                    // "Actualizado por el administrador / permisos concedidos" en cada arranque/actualización.
+                    val st = dpm.getPermissionGrantState(admin, ctx.packageName, p)
+                    if (st != DevicePolicyManager.PERMISSION_GRANT_STATE_GRANTED) {
+                        dpm.setPermissionGrantState(admin, ctx.packageName, p,
+                            DevicePolicyManager.PERMISSION_GRANT_STATE_GRANTED)
+                    }
                 }
             }
         }
 
         // 3) Fuerza la ubicación del sistema ENCENDIDA (el ladrón no puede apagar el GPS),
         //    salvo que el dueño la haya apagado a propósito desde el portal.
+        //    Solo la tocamos si está APAGADA, para no re-disparar el aviso de acceso a ubicación.
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R &&
             com.sinaptic.centinela.data.DeviceRepository(ctx.applicationContext).isAutoLocation()) {
-            runCatching { dpm.setLocationEnabled(admin, true) }
+            val lm = ctx.getSystemService(Context.LOCATION_SERVICE) as android.location.LocationManager
+            runCatching { if (!lm.isLocationEnabled) dpm.setLocationEnabled(admin, true) }
         }
 
         // 4) Que la cámara nunca quede deshabilitada por política (foto del intruso).
@@ -72,23 +79,31 @@ object DeviceOwnerManager {
         Log.i(TAG, "Blindaje Device Owner aplicado")
     }
 
-    /** Restricciones fuertes: bloquear reseteo de fábrica, modo avión, arranque seguro, agregar usuarios. */
+    /**
+     * Restricciones del antirrobo. Se separan en:
+     *  - KEEP: protegen SIN molestar el uso diario (no reseteo de fábrica, no arranque seguro).
+     *  - DROP: trababan el uso normal (modo avión, agregar usuarios, anclaje de red/tethering).
+     *    Se LIMPIAN siempre, para liberar también los teléfonos que ya quedaron con ellas puestas.
+     */
     fun applyRestrictions(ctx: Context, on: Boolean) {
         val dpm = ctx.getSystemService(Context.DEVICE_POLICY_SERVICE) as DevicePolicyManager
         if (!dpm.isDeviceOwnerApp(ctx.packageName)) return
         val admin = CentinelaDeviceAdminReceiver.componentName(ctx)
-        val restrictions = listOf(
+        val keep = listOf(
             UserManager.DISALLOW_FACTORY_RESET,
             UserManager.DISALLOW_SAFE_BOOT,
+        )
+        val drop = listOf(
             UserManager.DISALLOW_AIRPLANE_MODE,
             UserManager.DISALLOW_ADD_USER,
             UserManager.DISALLOW_CONFIG_TETHERING,
         )
-        restrictions.forEach { r ->
+        keep.forEach { r ->
             runCatching {
                 if (on) dpm.addUserRestriction(admin, r) else dpm.clearUserRestriction(admin, r)
             }
         }
+        drop.forEach { r -> runCatching { dpm.clearUserRestriction(admin, r) } }
     }
 
     /** Prende o apaga la ubicación del sistema (solo Device Owner). */
