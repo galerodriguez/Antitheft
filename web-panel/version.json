@@ -1,6 +1,6 @@
 {
-  "versionCode": 21,
-  "versionName": "0.9.7",
+  "versionCode": 22,
+  "versionName": "0.9.8",
   "apkUrl": "https://github.com/galerodriguez/Antitheft/releases/download/latest/app-debug.apk",
-  "notes": "Nuevo: grabar varios audios de 1 minuto seguidos (tanda de hasta 5). Favoritos de audios/fotos, calendario por día y descarga con archivo de información en el panel."
+  "notes": "Se liberan restricciones molestas (anclaje de red/tethering, modo avión, agregar usuarios); se mantiene el blindaje de no-desinstalar y bloqueo de reseteo. Pausar/reanudar reproducción a distancia."
 }
