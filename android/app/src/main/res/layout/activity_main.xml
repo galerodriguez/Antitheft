@@ -34,6 +34,15 @@
                 android:textColor="@color/text"
                 android:textSize="22sp"
                 android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/versionText"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:text="v0.9.10"
+                android:textColor="@color/muted"
+                android:textSize="13sp" />
         </LinearLayout>
 
         <!-- Estado -->
